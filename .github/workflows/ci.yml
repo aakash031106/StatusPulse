@@ -1,0 +1,45 @@
+name: StatusPulse CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install root, server, and client dependencies
+        run: |
+          npm ci
+          npm --prefix server ci
+          npm --prefix client ci
+
+      - name: Run npm security audit
+        run: |
+          npm --prefix server audit --audit-level=high
+          npm --prefix client audit --audit-level=high
+        continue-on-error: true
+
+      - name: Lint server and client
+        run: npm run lint
+
+      - name: Run backend unit and integration tests
+        run: npm --prefix server test
+
+      - name: Run frontend tests
+        run: npm --prefix client test
+
+      - name: Build production frontend
+        run: npm run build

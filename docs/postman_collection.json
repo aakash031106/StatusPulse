@@ -1,0 +1,139 @@
+{
+  "info": {
+    "name": "StatusPulse API",
+    "description": "API collection for StatusPulse — API Uptime Monitoring and Incident Management Platform",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "monitorId", "value": "" },
+    { "key": "incidentId", "value": "" },
+    { "key": "workspaceSlug", "value": "acme-cloud-demo" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jane Doe\",\n  \"email\": \"jane@example.com\",\n  \"password\": \"StrongPassword123!\",\n  \"workspaceName\": \"Acme Labs\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"owner@demo.statuspulse.dev\",\n  \"password\": \"DemoPassword123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Current User",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" }
+        },
+        {
+          "name": "Logout",
+          "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout" }
+        }
+      ]
+    },
+    {
+      "name": "Monitors",
+      "item": [
+        {
+          "name": "List Monitors",
+          "request": { "method": "GET", "url": "{{baseUrl}}/monitors?page=1&limit=20" }
+        },
+        {
+          "name": "Create Monitor",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Healthy Endpoint\",\n  \"url\": \"http://localhost:5000/api/demo/healthy\",\n  \"method\": \"GET\",\n  \"intervalSec\": 60,\n  \"expectedStatus\": { \"min\": 200, \"max\": 299 },\n  \"failureThreshold\": 3,\n  \"recoveryThreshold\": 2,\n  \"isPublic\": true\n}"
+            },
+            "url": "{{baseUrl}}/monitors"
+          }
+        },
+        {
+          "name": "Check Monitor Now",
+          "request": { "method": "POST", "url": "{{baseUrl}}/monitors/{{monitorId}}/check-now" }
+        },
+        {
+          "name": "Monitor Stats",
+          "request": { "method": "GET", "url": "{{baseUrl}}/monitors/{{monitorId}}/stats?period=24h" }
+        }
+      ]
+    },
+    {
+      "name": "Incidents",
+      "item": [
+        {
+          "name": "List Incidents",
+          "request": { "method": "GET", "url": "{{baseUrl}}/incidents" }
+        },
+        {
+          "name": "Acknowledge Incident",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/incidents/{{incidentId}}/acknowledge"
+          }
+        },
+        {
+          "name": "Add Incident Note",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"message\": \"Investigating upstream 500 responses\"\n}" },
+            "url": "{{baseUrl}}/incidents/{{incidentId}}/notes"
+          }
+        },
+        {
+          "name": "Resolve Incident",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/incidents/{{incidentId}}/resolve"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Overview & Public",
+      "item": [
+        {
+          "name": "Workspace Overview",
+          "request": { "method": "GET", "url": "{{baseUrl}}/overview" }
+        },
+        {
+          "name": "Public Status Page",
+          "request": { "method": "GET", "url": "{{baseUrl}}/public/status/{{workspaceSlug}}" }
+        }
+      ]
+    }
+  ]
+}
