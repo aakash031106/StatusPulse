@@ -59,9 +59,35 @@ Engineering teams often learn about API outages from customer complaints or wres
 
 ---
 
-## Architecture
+## System Architecture
 
-StatusPulse follows a strict layered architecture (`routes -> controllers -> services -> domain / net / models`) and deploys as a **single-origin Node.js service** where Express serves both `/api/*` and the built React bundle from `client/dist`.
+StatusPulse follows a strict layered architecture and deploys as a **single-origin Node.js service** where Express serves both `/api/*` and the built React bundle from `client/dist`:
+
+```text
+Browser (React 18 + Vite + Tailwind + Recharts)
+   │  Same-origin HTTP + sp_token HTTP-only Cookie
+   ▼
+Express 4 API & Static Server (server/src/app.js)
+   ├── Security Middleware (Helmet, Pino redaction, OriginCheck, JsonOnly, RateLimit, Auth, RBAC, Zod)
+   ├── Routes -> Controllers -> Services -> Mongoose Models (MongoDB Atlas)
+   ├── Pure Domain Layer (urlPolicy, ipClassify, evaluateResponse, deriveState, roles, uptime)
+   ├── Outbound Net Layer (safeLookup + safeHttpClient — sole outbound HTTP boundary)
+   └── Background Workers (self-scheduling scheduler, checker, UTC daily rollup)
+```
+
+### Backend Architecture
+
+- **Routes (`server/src/routes/`)**: Define paths, rate limits, role permissions, and Zod schemas with zero business logic.
+- **Controllers (`server/src/controllers/`)**: Thin `asyncHandler` wrappers translating HTTP requests to service calls.
+- **Services (`server/src/services/`)**: Multi-tenant operations scoped by `req.user.workspaceId` (`404` on cross-workspace IDs).
+- **Pure Domain (`server/src/domain/`)**: Deterministic rules (`urlPolicy`, `ipClassify`, `evaluateResponse`, `deriveState`, `roles`, `uptime`, `buckets`) with no DB or network side effects.
+- **Network Boundary (`server/src/net/`)**: `safeLookup.js` and `safeHttpClient.js` are the sole modules permitted to execute outbound HTTP requests.
+
+### Frontend Architecture
+
+- **Session & State (`client/src/context/`)**: `AuthContext` hydrates the authenticated session via `GET /api/auth/me` (never storing tokens in `localStorage` or `sessionStorage`), paired with `ToastContext` for action feedback.
+- **Data Fetching (`client/src/hooks/useApi.js`)**: Reusable hook managing `AbortController` cancellation on unmount/re-fetch, loading/error states, and optional polling.
+- **Pages & Visualizations (`client/src/pages/`, `client/src/components/`)**: 16 routes covering Login, Register, Overview Dashboard (Recharts Uptime, Latency, and Status Distribution charts), Monitors CRUD/Details/Check History, Incidents List/Timeline, Member Management, Workspace Settings, Webhook Channels, Profile Settings, Public Status Page (`/status/:slug`), and 404.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DECISIONS.md](docs/DECISIONS.md) for full architectural diagrams and ADRs.
 
@@ -246,6 +272,47 @@ npm run lint
 npm --prefix server run spike
 npm --prefix server run benchmark
 ```
+
+---
+
+## Authentication & Authorization
+
+- **Cookie-Based JWT Sessions:** `sp_token` HTTP-only, `SameSite=Lax`, `Secure` (in production) cookie holding an HS256 JWT with only `{ sub: userId }` (1-day expiry). Every authenticated request loads fresh user/role/workspace state from MongoDB.
+- **Password & Timing Safety:** `bcryptjs` with cost factor 12 (10–72 char passwords) and a precomputed dummy bcrypt compare when login email is unknown so responses and timing remain uniform.
+- **Role-Based Access Control (`domain/roles.js`):**
+  - `owner`: Full access, manage admins/members/viewers, workspace settings, monitors, incidents, channels.
+  - `admin`: Manage monitors, incidents, channels, workspace settings, and members/viewers only (cannot modify owner or admins).
+  - `member`: Create/edit/pause/resume/check monitors, acknowledge/note/resolve incidents, manage channels.
+  - `viewer`: Read-only access to dashboard, monitors, and incidents.
+  - `public`: Unauthenticated access to enabled `/status/:slug` pages only.
+
+---
+
+## Monitoring & Incident Lifecycle
+
+1. **Self-Scheduling Loop (`jobs/scheduler.js`):** A non-overlapping recursive `setTimeout` loop atomically claims due active monitors (`Monitor.findOneAndUpdate` with a 45s `lockedUntil` lease), ensuring safe horizontal scaling and automatic expired-lock recovery.
+2. **Response Evaluation & Counters (`jobs/checker.js`):** Measures monotonic latency, evaluates expected HTTP status ranges and `assertContains`, records UTC `CheckResult` documents, and incrementally updates `DailyStat`.
+3. **Incident Detection & Auto-Recovery (`services/incident.js`):**
+   - Reaching `failureThreshold` consecutive failures opens an incident (`status: 'open'`, `isActive: true`), protected against concurrent duplicates by MongoDB's partial unique index (`{ monitorId: 1 }`, `{ isActive: true }`).
+   - Reaching `recoveryThreshold` consecutive successes automatically resolves the active incident (`autoResolved: true`) and appends `recovered` + `resolved` timeline entries.
+   - Teams can acknowledge (`open` → `acknowledged`), post up to 200 investigation notes, or manually resolve incidents.
+   - `incident.opened` and `incident.resolved` events trigger HMAC-SHA256 signed webhook deliveries with bounded retry backoff.
+
+---
+
+## API Overview
+
+| Group | Base Path | Key Endpoints |
+|---|---|---|
+| **Health & Demo** | `/api/health`, `/api/demo` | `GET /api/health`, `/api/demo/healthy`, `/error`, `/slow`, `/unavailable`, `/mismatch`, `POST /echo` |
+| **Authentication** | `/api/auth` | `POST /register`, `POST /login`, `POST /logout`, `GET /me`, `PATCH /profile` |
+| **Workspace & RBAC** | `/api/workspace` | `GET /`, `PATCH /`, `GET /members`, `POST /members`, `PATCH /members/:userId`, `DELETE /members/:userId` |
+| **Monitors** | `/api/monitors` | `POST /`, `GET /`, `GET /:id`, `PATCH /:id`, `DELETE /:id`, `POST /:id/pause`, `POST /:id/resume`, `POST /:id/check-now`, `GET /:id/checks`, `GET /:id/stats` |
+| **Incidents** | `/api/incidents` | `GET /`, `GET /:id`, `POST /:id/acknowledge`, `POST /:id/notes`, `POST /:id/resolve` |
+| **Overview & Channels** | `/api/overview`, `/api/channels` | `GET /overview`, `GET /overview/stats`, `GET/POST/PATCH/DELETE /channels` |
+| **Public Status** | `/api/public` | `GET /api/public/status/:slug` |
+
+Full request/response contracts and webhook signature verification instructions are documented in [docs/API.md](docs/API.md) and [docs/postman_collection.json](docs/postman_collection.json).
 
 ---
 
