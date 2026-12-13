@@ -16,9 +16,9 @@
 
 | Resource | Status | Value / Notes |
 |---|---|---|
-| **GitHub Repository URL** | **Pending User Push** | Local `master` branch has full clean history; no remote configured (`git remote -v` empty, GitHub CLI not installed). |
-| **Live Production App URL** | **Pending Render Deploy** | Render Blueprint (`render.yaml`) and deployment docs are ready; requires your GitHub repo link and Render authentication. |
-| **Backend Health URL** | **Verified Locally / Pending Prod** | Local: `http://localhost:5000/api/health` verified HTTP `200` (`database: "connected"`). Production `/api/health` pending Render deploy. |
+| **GitHub Repository URL** | **Published (`master`)** | [https://github.com/aakash031106/StatusPulse](https://github.com/aakash031106/StatusPulse) (GitHub Actions CI passed: run `49138862650`) |
+| **Live Production App URL** | **Live on Render** | [https://statuspulse-4dz5.onrender.com](https://statuspulse-4dz5.onrender.com) (`srv-dcfd7hivcj2c73crf0jg`, deploy `dep-dcfdbutg1s2s73a8jce0` live at `2026-12-13T17:30:36Z` from commit `0284672`) |
+| **Backend Health URL** | **Verified HTTP `200`** | [https://statuspulse-4dz5.onrender.com/api/health](https://statuspulse-4dz5.onrender.com/api/health) (`{"status":"ok","service":"statuspulse","database":"connected"}`) |
 
 ---
 
@@ -44,7 +44,7 @@
 
 ## 5. Database Integration
 
-- **Live Atlas Verification:** Connected and authenticated cleanly to `cluster0.vtigvfw.mongodb.net` (`statuspulse` database) via `server/a.env` (excluded from Git).
+- **Live Atlas Verification:** Connected and authenticated cleanly from both local setup (`server/a.env`, excluded from Git) and the deployed Render Web Service (`cluster0.vtigvfw.mongodb.net`, database `statuspulse`). Render Oregon outbound CIDRs (`74.220.48.0/24` and `74.220.56.0/24`) are allowlisted in Atlas Network Access.
 - **Collections & Key Indexes:**
   - `users` (`{ email: 1 }` unique)
   - `workspaces` (`{ slug: 1 }` unique)
@@ -65,14 +65,21 @@
 
 ---
 
-## 7. Automated Test Results
+## 7. Automated Test & Live Verification Results
 
-All checks executed against the codebase:
+All automated checks executed cleanly:
 - **Backend Tests (`npm --prefix server test`):** **15/15 test files passed, 86/86 tests passed** (unit + Supertest/`mongodb-memory-server` integration + live HTTP single-origin E2E).
 - **Frontend Tests (`npm --prefix client test`):** **1/1 test file passed, 5/5 tests passed** (Vitest + React Testing Library + `jsdom`).
 - **ESLint (`npm run lint`):** **0 errors, 0 warnings** (`server` and `client`).
-- **Production Build (`npm run build`):** Built `client/dist` cleanly.
+- **Production Build (`npm run build`):** Built `client/dist` cleanly (`vite build`).
 - **SSRF Spike & Scheduler Benchmark:** `spike.js` passed; `benchmark.js` checked 25 monitors with concurrency `5` in `558ms` (`45 checks/sec`).
+- **Live Production E2E Smoke Verification (`https://statuspulse-4dz5.onrender.com`, `2026-12-13T18:05:00Z`):**
+  - `GET /api/health` returned HTTP `200` with `database: "connected"`.
+  - Frontend root HTML served cleanly (`HTTP 200`); `/api/demo/healthy` returned `404` in production.
+  - Registration & login set `sp_token` with `HttpOnly`, `Secure`, `SameSite=Lax`.
+  - Production SSRF protections rejected loopback and metadata URLs with HTTP `400`.
+  - Multi-tenant isolation (`404` across workspaces), webhook creation (one-time secret, masked on subsequent `GET`), manual `Check Now` + check history + overview metrics, 2-failure incident opening and 2-success automatic resolution, public status page (`isPublic: true` only, private URLs hidden), and logout cookie expiry all passed.
+  - Headless Chrome verification on the live URL passed across `1280×800` desktop and `375×812` mobile (`0` console errors, `0` failed network requests, `0` horizontal overflow). Note: API-created monitors and webhook channels from the live smoke test were deleted via API immediately after completion.
 
 ---
 
@@ -97,13 +104,12 @@ All checks executed against the codebase:
 
 ## 9. Deployment Configuration
 
-- **Render Blueprint:** [render.yaml](../render.yaml)
+- **Render Blueprint:** [render.yaml](../render.yaml) (`srv-dcfd7hivcj2c73crf0jg`, Oregon region, live at [https://statuspulse-4dz5.onrender.com](https://statuspulse-4dz5.onrender.com))
 - **Build Command:** `npm run install:all && npm run build`
 - **Start Command:** `npm start`
 - **Health Check Path:** `/api/health`
-- **Production Variables in `render.yaml`:** `NODE_ENV=production`, `PORT=5000`, `TRUST_PROXY=1`, `RATE_LIMIT_ENABLED=true`, `ALLOW_PRIVATE_TARGETS=false`, `MAX_MONITORS_PER_WORKSPACE=25`
-- **Secret Variables to Enter in Render Dashboard:** `MONGODB_URI`, `JWT_SECRET`, `MONITOR_ENCRYPTION_KEY`, `PUBLIC_BASE_URL`, `CLIENT_ORIGIN`
-- **Atlas Production Networking:** Configure Render static outbound IPs or VPC Peering / PrivateLink in Atlas Network Access (avoid unrestricted `0.0.0.0/0` in production).
+- **Production Environment Variables Configured on Render:** `NODE_ENV=production`, `PORT=5000`, `TRUST_PROXY=1`, `RATE_LIMIT_ENABLED=true`, `ALLOW_PRIVATE_TARGETS=false`, `MAX_MONITORS_PER_WORKSPACE=25`, `PUBLIC_BASE_URL=https://statuspulse-4dz5.onrender.com`, `CLIENT_ORIGIN=https://statuspulse-4dz5.onrender.com`, plus private `MONGODB_URI`, CSPRNG `JWT_SECRET`, and CSPRNG `MONITOR_ENCRYPTION_KEY`.
+- **Atlas Production Networking:** Render Oregon outbound CIDRs (`74.220.48.0/24` and `74.220.56.0/24`) allowlisted as Active in MongoDB Atlas Network Access (no unrestricted `0.0.0.0/0`).
 
 ---
 
@@ -115,6 +121,5 @@ See [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) for full details (deferred P2 f
 
 ## 11. Personal Tasks Requiring Your Completion
 
-1. Complete your personal review checklist and 3–5 Code0 VS Code activities in [AI_USAGE.md](AI_USAGE.md).
-2. Create a GitHub repository, add the `origin` remote, and push `master`.
-3. Deploy the Render Web Service using [render.yaml](render.yaml), configure the 5 production secret variables in Render, allowlist Render's outbound IPs in Atlas Network Access, and verify the live production `/api/health` and UI click-through.
+1. Complete your personal review checklist and 3–5 genuine Code0 VS Code activities in [AI_USAGE.md](AI_USAGE.md).
+2. Perform a brief manual browser walkthrough of [https://statuspulse-4dz5.onrender.com](https://statuspulse-4dz5.onrender.com) before your technical evaluation so you can demonstrate every flow first-hand (note: Render Free tier instances spin down after 15 minutes of inactivity and take ~30–60s to wake on the first cold request).

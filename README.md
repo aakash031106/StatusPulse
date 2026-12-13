@@ -1,5 +1,7 @@
 # StatusPulse — API Uptime Monitoring and Incident Management Platform
 
+**Live Production App:** [https://statuspulse-4dz5.onrender.com](https://statuspulse-4dz5.onrender.com) · **Health Endpoint:** [`/api/health`](https://statuspulse-4dz5.onrender.com/api/health) · **Repository:** [github.com/aakash031106/StatusPulse](https://github.com/aakash031106/StatusPulse)
+
 StatusPulse is a production-oriented MERN stack platform that helps engineering teams monitor HTTP/HTTPS endpoints, measure latency, track uptime percentages, detect consecutive failures automatically, manage incident timelines, send HMAC-SHA256 signed webhook notifications, and publish public status pages.
 
 ---
@@ -331,9 +333,13 @@ Full request/response contracts and webhook signature verification instructions 
 
 ## Deployment (Render + MongoDB Atlas)
 
-StatusPulse is designed for **single-origin deployment** as one Render Web Service:
+StatusPulse is deployed as a **single-origin Render Web Service** backed by **MongoDB Atlas**:
 
-1. **MongoDB Atlas:** Create a cluster, allowlist your Render service's **static outbound IP addresses** (or configure VPC Peering / PrivateLink on dedicated tiers — avoid unrestricted `0.0.0.0/0` in production), create a least-privilege `readWrite` database user for `statuspulse`, and copy the `mongodb+srv://...` connection string.
+- **Live Application:** [https://statuspulse-4dz5.onrender.com](https://statuspulse-4dz5.onrender.com)
+- **Production Health Endpoint:** [https://statuspulse-4dz5.onrender.com/api/health](https://statuspulse-4dz5.onrender.com/api/health)
+- **Render Blueprint:** [render.yaml](render.yaml) (`statuspulse`, Oregon region)
+
+1. **MongoDB Atlas:** Create a cluster, allowlist your Render service's **static outbound CIDR ranges** (or configure VPC Peering / PrivateLink on dedicated tiers — avoid unrestricted `0.0.0.0/0` in production), create a least-privilege `readWrite` database user for `statuspulse`, and copy the `mongodb+srv://...` connection string.
 2. **Render Web Service:**
    - **Build Command:** `npm run install:all && npm run build`
    - **Start Command:** `npm start`
@@ -342,8 +348,9 @@ StatusPulse is designed for **single-origin deployment** as one Render Web Servi
    - `NODE_ENV=production`
    - `MONGODB_URI=<your-atlas-uri>`
    - `JWT_SECRET=<random-32+-char-secret>`
-   - `PUBLIC_BASE_URL=https://<your-service>.onrender.com`
-   - `CLIENT_ORIGIN=https://<your-service>.onrender.com`
+   - `MONITOR_ENCRYPTION_KEY=<random-64-hex-or-base64-key>`
+   - `PUBLIC_BASE_URL=https://statuspulse-4dz5.onrender.com`
+   - `CLIENT_ORIGIN=https://statuspulse-4dz5.onrender.com`
    - `TRUST_PROXY=1`
    - `RATE_LIMIT_ENABLED=true`
    - `ALLOW_PRIVATE_TARGETS=false`
