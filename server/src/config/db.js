@@ -1,3 +1,4 @@
+import dns from 'node:dns';
 import mongoose from 'mongoose';
 import { logger } from './logger.js';
 
@@ -23,6 +24,8 @@ export async function connectDb(uri, { maxAttempts = 3, retryDelayMs = 2000 } = 
   registerConnectionListeners();
 
   let lastError;
+  let appliedDnsFallback = false;
+
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
       await mongoose.connect(uri, {
@@ -33,6 +36,22 @@ export async function connectDb(uri, { maxAttempts = 3, retryDelayMs = 2000 } = 
       return;
     } catch (err) {
       lastError = err;
+      const isSrvRefused =
+        err?.syscall === 'querySrv' &&
+        (err?.code === 'ECONNREFUSED' || err?.code === 'ETIMEOUT' || err?.code === 'ESERVFAIL');
+
+      if (isSrvRefused && !appliedDnsFallback) {
+        appliedDnsFallback = true;
+        logger.warn(
+          { code: err.code },
+          'Local DNS refused SRV lookup for mongodb+srv; falling back to public DNS (8.8.8.8, 1.1.1.1)'
+        );
+        dns.setServers(['8.8.8.8', '1.1.1.1']);
+        // Retry immediately without counting against retry delay
+        attempt -= 1;
+        continue;
+      }
+
       logger.warn(
         { attempt, maxAttempts, err: err?.message },
         'MongoDB connection attempt failed'

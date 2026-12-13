@@ -1,12 +1,17 @@
 # Dependencies
 node_modules/
 
-# Environment variables (never commit secrets)
+# Environment variables & credential files (never commit secrets)
 .env
 .env.*
+*.env
+*.env.txt
+a.env*
+atlas-credentials*
 !.env.example
 server/.env
 server/.env.*
+server/a.env*
 !server/.env.example
 client/.env
 client/.env.*

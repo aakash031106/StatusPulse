@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
@@ -6,7 +7,16 @@ import { z } from 'zod';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const serverRoot = path.resolve(__dirname, '..', '..');
 
-dotenv.config({ path: path.join(serverRoot, '.env'), quiet: true });
+const envCandidates =
+  process.env.NODE_ENV === 'production'
+    ? [path.join(serverRoot, '.env')]
+    : [path.join(serverRoot, 'a.env'), path.join(serverRoot, '.env')];
+
+for (const candidate of envCandidates) {
+  if (fs.existsSync(candidate)) {
+    dotenv.config({ path: candidate, quiet: true });
+  }
+}
 
 const booleanString = z.enum(['true', 'false']).transform((v) => v === 'true');
 
