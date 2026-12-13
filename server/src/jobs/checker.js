@@ -8,18 +8,27 @@ import { Incident } from '../models/Incident.js';
 import { Monitor } from '../models/Monitor.js';
 import { safeHttpRequest } from '../net/safeHttpClient.js';
 import { autoResolveActiveIncident, openIncidentIfNeeded } from '../services/incident.js';
+import { decryptSecret } from '../utils/secretCipher.js';
 
 export async function runSingleMonitorCheck(
   monitor,
   { manual = false, httpRequest = safeHttpRequest, env = getEnv() } = {}
 ) {
   const checkedAt = new Date();
+  const decryptedHeaders = (monitor.headers || []).map((h) => ({
+    key: h.key,
+    value: decryptSecret(h.value, env.MONITOR_ENCRYPTION_KEY),
+  }));
+  const decryptedBody = monitor.body
+    ? decryptSecret(monitor.body, env.MONITOR_ENCRYPTION_KEY)
+    : '';
+
   const rawOutcome = await httpRequest(
     {
       url: monitor.url,
       method: monitor.method,
-      headers: monitor.headers || [],
-      body: monitor.body || '',
+      headers: decryptedHeaders,
+      body: decryptedBody,
       timeoutMs: monitor.timeoutMs || 10000,
       rejectRedirects: true,
     },

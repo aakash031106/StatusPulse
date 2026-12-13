@@ -45,8 +45,9 @@ const monitorSchema = new mongoose.Schema(
       type: String,
       default: '',
       validate: {
-        validator: (val) => Buffer.byteLength(val || '', 'utf8') <= 10240,
-        message: 'Monitor request body cannot exceed 10 KB',
+        // Plaintext limit of 10 KB is enforced by Zod; allow headroom for enc:v1 AES-GCM envelope
+        validator: (val) => Buffer.byteLength(val || '', 'utf8') <= 16384,
+        message: 'Monitor request body exceeds storage limit',
       },
     },
     expectedStatus: {

@@ -34,6 +34,7 @@ const envSchema = z
       .enum(['true', 'false'])
       .optional()
       .transform((v) => (v === undefined ? undefined : v === 'true')),
+    MONITOR_ENCRYPTION_KEY: z.string().min(32).optional(),
   })
   .superRefine((data, ctx) => {
     if (data.NODE_ENV === 'production') {

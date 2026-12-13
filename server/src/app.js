@@ -24,7 +24,7 @@ import publicRoutes from './routes/public.js';
 import workspaceRoutes from './routes/workspace.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const clientDistPath = path.resolve(__dirname, '..', '..', '..', 'client', 'dist');
+const clientDistPath = path.resolve(__dirname, '..', '..', 'client', 'dist');
 
 export function createApp() {
   const env = getEnv();
@@ -59,6 +59,30 @@ export function createApp() {
   );
 
   app.use(cookieParser());
+
+  if (!env.IS_PROD) {
+    let devOrigin = null;
+    try {
+      devOrigin = new URL(env.CLIENT_ORIGIN).origin;
+    } catch {
+      devOrigin = null;
+    }
+    app.use((req, res, next) => {
+      const reqOrigin = req.get('origin');
+      if (devOrigin && reqOrigin === devOrigin) {
+        res.setHeader('Access-Control-Allow-Origin', devOrigin);
+        res.setHeader('Access-Control-Allow-Credentials', 'true');
+        res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+        res.setHeader('Vary', 'Origin');
+      }
+      if (req.method === 'OPTIONS') {
+        return res.sendStatus(204);
+      }
+      return next();
+    });
+  }
+
   app.use(originCheck);
   app.use(jsonOnly);
   app.use(express.json({ limit: '100kb' }));

@@ -5,6 +5,7 @@ import { DailyStat } from '../models/DailyStat.js';
 import { Incident } from '../models/Incident.js';
 import { Monitor } from '../models/Monitor.js';
 import { AppError } from '../utils/AppError.js';
+import { encryptSecret } from '../utils/secretCipher.js';
 import { escapeRegex } from '../validators/common.js';
 import { runSingleMonitorCheck } from '../jobs/checker.js';
 
@@ -42,7 +43,7 @@ export function serializeMonitor(doc) {
   };
 }
 
-function mergeMaskedHeaders(incomingHeaders, existingHeaders = []) {
+function mergeMaskedHeaders(incomingHeaders, existingHeaders = [], encryptionKey) {
   const existingMap = new Map();
   for (const h of existingHeaders) {
     existingMap.set(h.key.toLowerCase(), h.value);
@@ -55,7 +56,7 @@ function mergeMaskedHeaders(incomingHeaders, existingHeaders = []) {
         return { key: cleanKey, value: prev };
       }
     }
-    return { key: cleanKey, value: h.value };
+    return { key: cleanKey, value: encryptSecret(h.value, encryptionKey) };
   });
 }
 
@@ -77,13 +78,22 @@ export async function createMonitor(workspaceId, userId, data) {
     throw new AppError(400, 'INVALID_MONITOR_URL', urlCheck.reason);
   }
 
+  const encryptedHeaders = (data.headers || []).map((h) => ({
+    key: h.key.trim(),
+    value: encryptSecret(h.value, env.MONITOR_ENCRYPTION_KEY),
+  }));
+  const encryptedBody =
+    data.method === 'POST' && data.body
+      ? encryptSecret(data.body, env.MONITOR_ENCRYPTION_KEY)
+      : '';
+
   const monitor = await Monitor.create({
     workspaceId,
     name: data.name.trim(),
     url: urlCheck.url,
     method: data.method,
-    headers: data.headers,
-    body: data.method === 'POST' ? data.body || '' : '',
+    headers: encryptedHeaders,
+    body: encryptedBody,
     expectedStatus: data.expectedStatus,
     assertContains: data.assertContains || '',
     timeoutMs: data.timeoutMs,
@@ -185,10 +195,17 @@ export async function updateMonitor(workspaceId, monitorId, updates) {
     }
   }
   if (updates.body !== undefined) {
-    existing.body = nextMethod === 'POST' ? updates.body : '';
+    existing.body =
+      nextMethod === 'POST' && updates.body
+        ? encryptSecret(updates.body, env.MONITOR_ENCRYPTION_KEY)
+        : '';
   }
   if (updates.headers !== undefined) {
-    existing.headers = mergeMaskedHeaders(updates.headers, existing.headers);
+    existing.headers = mergeMaskedHeaders(
+      updates.headers,
+      existing.headers,
+      env.MONITOR_ENCRYPTION_KEY
+    );
   }
   if (updates.expectedStatus !== undefined) existing.expectedStatus = updates.expectedStatus;
   if (updates.assertContains !== undefined) existing.assertContains = updates.assertContains;
