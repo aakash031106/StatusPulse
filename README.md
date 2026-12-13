@@ -328,6 +328,8 @@ Full request/response contracts and webhook signature verification instructions 
 - Known Limitations & Roadmap: [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)
 - AI Usage & Review Log: [docs/AI_USAGE.md](docs/AI_USAGE.md)
 - Final Submission Report: [docs/FINAL_SUBMISSION_REPORT.md](docs/FINAL_SUBMISSION_REPORT.md)
+- Submission Checklist: [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md)
+- Submission Email Draft: [docs/SUBMISSION_EMAIL.md](docs/SUBMISSION_EMAIL.md)
 - Postman Collection: [docs/postman_collection.json](docs/postman_collection.json)
 
 ---

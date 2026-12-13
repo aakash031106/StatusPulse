@@ -125,3 +125,4 @@ See [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) for full details (deferred P2 f
 
 1. Confirm your personal code review understanding and perform a brief manual browser walkthrough of [https://statuspulse-4dz5.onrender.com](https://statuspulse-4dz5.onrender.com) as tracked in [AI_USAGE.md](AI_USAGE.md) (note: Render Free tier instances spin down after 15 minutes of inactivity and take ~30–60s to wake on the first cold request).
 2. *(Optional Atlas Hygiene)* Allowlist your current IP (`27.61.60.21/32`) temporarily in MongoDB Atlas Network Access so the temporary `Prod E2E` test workspaces can be inspected in read-only mode and removed cleanly.
+3. Use [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md) and [SUBMISSION_EMAIL.md](SUBMISSION_EMAIL.md) to deliver your final assessment submission to Frigga Cloud Labs.
