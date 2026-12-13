@@ -158,14 +158,14 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DECISIONS.md](docs/DE
 
 ## Prerequisites & Installation
 
-- **Node.js** 20 or newer (`v24.13.1` verified locally)
+- **Node.js** 22 or newer (`v24.13.1` verified locally; CI runs Node `24`)
 - **npm** 10+
 - **Git**
 - **MongoDB Atlas** cluster (or local MongoDB 6+ instance)
 
 ```bash
-git clone <your-repository-url>
-cd "developer project"
+git clone https://github.com/aakash031106/StatusPulse.git
+cd StatusPulse
 npm run install:all
 ```
 
@@ -327,6 +327,7 @@ Full request/response contracts and webhook signature verification instructions 
 - MongoDB Atlas & Render Deployment Guide: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) and [render.yaml](render.yaml)
 - Known Limitations & Roadmap: [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)
 - AI Usage & Review Log: [docs/AI_USAGE.md](docs/AI_USAGE.md)
+- Final Submission Report: [docs/FINAL_SUBMISSION_REPORT.md](docs/FINAL_SUBMISSION_REPORT.md)
 - Postman Collection: [docs/postman_collection.json](docs/postman_collection.json)
 
 ---

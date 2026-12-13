@@ -16,7 +16,7 @@
 
 | Resource | Status | Value / Notes |
 |---|---|---|
-| **GitHub Repository URL** | **Published (`master`)** | [https://github.com/aakash031106/StatusPulse](https://github.com/aakash031106/StatusPulse) (GitHub Actions CI passed: run `49138862650`) |
+| **GitHub Repository URL** | **Published (`master`)** | [https://github.com/aakash031106/StatusPulse](https://github.com/aakash031106/StatusPulse) |
 | **Live Production App URL** | **Live on Render** | [https://statuspulse-4dz5.onrender.com](https://statuspulse-4dz5.onrender.com) (`srv-dcfd7hivcj2c73crf0jg`, deploy `dep-dcfdbutg1s2s73a8jce0` live at `2026-12-13T17:30:36Z` from commit `0284672`) |
 | **Backend Health URL** | **Verified HTTP `200`** | [https://statuspulse-4dz5.onrender.com/api/health](https://statuspulse-4dz5.onrender.com/api/health) (`{"status":"ok","service":"statuspulse","database":"connected"}`) |
 
@@ -60,7 +60,7 @@
 ## 6. Security Measures
 
 - **Startup Env Guards (`server/src/config/env.js`):** Zod validation refuses production startup if `JWT_SECRET < 32` characters, `ALLOW_PRIVATE_TARGETS=true`, or required variables are missing.
-- **Secret Protection:** Optional AES-256-GCM encryption at rest (`MONITOR_ENCRYPTION_KEY`) for monitor headers/bodies, API secret masking, Pino redaction, one-time webhook secret reveal, and demo seed refusal when `NODE_ENV=production`.
+- **Secret Protection:** Optional AES-256-GCM encryption at rest (`MONITOR_ENCRYPTION_KEY`) for monitor headers/bodies, API secret masking, Pino redaction, one-time webhook secret reveal (`Channel.secret` is omitted on `GET /api/channels` and logs, stored plaintext in MongoDB in MVP per [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md)), and demo seed refusal when `NODE_ENV=production`.
 - **Web & Query Hardening:** Helmet CSP/headers, `100 KB` JSON cap, `415` JSON-only enforcement, Origin validation, rate limiting, strict Zod schemas rejecting `$`/`.` keys, regex escaping, and strict `req.user.workspaceId` multi-tenant isolation.
 
 ---
@@ -72,14 +72,16 @@ All automated checks executed cleanly:
 - **Frontend Tests (`npm --prefix client test`):** **1/1 test file passed, 5/5 tests passed** (Vitest + React Testing Library + `jsdom`).
 - **ESLint (`npm run lint`):** **0 errors, 0 warnings** (`server` and `client`).
 - **Production Build (`npm run build`):** Built `client/dist` cleanly (`vite build`).
-- **SSRF Spike & Scheduler Benchmark:** `spike.js` passed; `benchmark.js` checked 25 monitors with concurrency `5` in `558ms` (`45 checks/sec`).
+- **SSRF Spike & Scheduler Benchmark:** `spike.js` passed; `benchmark.js` checked 25 monitors with concurrency `5` in `590ms` (`42 checks/sec`).
+- **Headless Chrome Full UI Walkthrough (`verify_full_ui_qa.mjs`):**
+  - *Live Production (`https://statuspulse-4dz5.onrender.com`):* Unauthenticated redirect (`/` → `/login`), `/register`, 404 route, public status error/unavailable state, desktop (`1280×800`), and mobile (`375×812`) checks passed with `0` horizontal overflow, `0` console errors, and `0` unexpected failed network requests.
+  - *Interactive Single-Origin Walkthrough (`client/dist` + ephemeral `mongodb-memory-server`):* Verified registration, empty states, monitor create/edit/Check Now/history/delete, 2-failure incident open → acknowledge → note → auto-resolve, member add/role-change/remove, webhook one-time secret + reload masking, public status page, `375×812` mobile overflow checks, and UI `Sign out`.
 - **Live Production E2E Smoke Verification (`https://statuspulse-4dz5.onrender.com`, `2026-12-13T18:05:00Z`):**
   - `GET /api/health` returned HTTP `200` with `database: "connected"`.
   - Frontend root HTML served cleanly (`HTTP 200`); `/api/demo/healthy` returned `404` in production.
   - Registration & login set `sp_token` with `HttpOnly`, `Secure`, `SameSite=Lax`.
   - Production SSRF protections rejected loopback and metadata URLs with HTTP `400`.
-  - Multi-tenant isolation (`404` across workspaces), webhook creation (one-time secret, masked on subsequent `GET`), manual `Check Now` + check history + overview metrics, 2-failure incident opening and 2-success automatic resolution, public status page (`isPublic: true` only, private URLs hidden), and logout cookie expiry all passed.
-  - Headless Chrome verification on the live URL passed across `1280×800` desktop and `375×812` mobile (`0` console errors, `0` failed network requests, `0` horizontal overflow). Note: API-created monitors and webhook channels from the live smoke test were deleted via API immediately after completion.
+  - Multi-tenant isolation (`404` across workspaces), webhook creation (one-time secret, masked on subsequent `GET`), manual `Check Now` + check history + overview metrics, 2-failure incident opening and 2-success automatic resolution, public status page (`isPublic: true` only, private URLs hidden), and logout cookie expiry all passed. *(Note: API-created monitors and channels from the live smoke test were deleted via API immediately after completion; temporary `Prod E2E` test workspaces/users remain in Atlas pending local IP allowlisting for cleanup.)*
 
 ---
 
@@ -121,5 +123,5 @@ See [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) for full details (deferred P2 f
 
 ## 11. Personal Tasks Requiring Your Completion
 
-1. Complete your personal review checklist and 3–5 genuine Code0 VS Code activities in [AI_USAGE.md](AI_USAGE.md).
-2. Perform a brief manual browser walkthrough of [https://statuspulse-4dz5.onrender.com](https://statuspulse-4dz5.onrender.com) before your technical evaluation so you can demonstrate every flow first-hand (note: Render Free tier instances spin down after 15 minutes of inactivity and take ~30–60s to wake on the first cold request).
+1. Confirm your personal code review understanding and perform a brief manual browser walkthrough of [https://statuspulse-4dz5.onrender.com](https://statuspulse-4dz5.onrender.com) as tracked in [AI_USAGE.md](AI_USAGE.md) (note: Render Free tier instances spin down after 15 minutes of inactivity and take ~30–60s to wake on the first cold request).
+2. *(Optional Atlas Hygiene)* Allowlist your current IP (`27.61.60.21/32`) temporarily in MongoDB Atlas Network Access so the temporary `Prod E2E` test workspaces can be inspected in read-only mode and removed cleanly.
