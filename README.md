@@ -23,7 +23,8 @@ StatusPulse is a production-oriented MERN stack platform that helps engineering 
 13. [Deployment (Render + MongoDB Atlas)](#deployment-render--mongodb-atlas)
 14. [Security Considerations](#security-considerations)
 15. [Known Limitations & Future Improvements](#known-limitations--future-improvements)
-16. [Screenshots](#screenshots)
+16. [AI Development Experience](#ai-development-experience)
+17. [Screenshots](#screenshots)
 
 ---
 
@@ -378,6 +379,14 @@ Express serves `client/dist` and `/api/*` from the same origin, enabling `Secure
 - **Deferred P2 Enhancements:** SSL certificate expiry checks, p95 latency percentiles, maintenance windows, Socket.IO real-time updates, email channels, and regex assertions.
 
 See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) for the complete breakdown.
+
+---
+
+## AI Development Experience
+
+AI engineering assistance (**Antigravity AI Coding Assistant**) was used across architecture scaffolding, SSRF socket pinning (`server/src/net/safeLookup.js`, `server/src/net/safeHttpClient.js`), atomic scheduler locking (`server/src/jobs/scheduler.js`), incident schema invariants (`server/src/models/Incident.js`), unit/integration/E2E tests, CI/deployment troubleshooting, and documentation, with all claims verified directly via Vitest, Supertest, `mongodb-memory-server`, ESLint, Vite builds, and headless Chrome DevTools walkthroughs.
+
+> **Disclosure:** Inspection of local VS Code extensions confirmed the Code0 extension (`frigga.code0`) was not installed or used in this environment; no Code0 usage examples were fabricated. See [docs/AI_USAGE.md](docs/AI_USAGE.md) for verified module reviews and remaining owner confirmations.
 
 ---
 
