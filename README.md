@@ -266,7 +266,7 @@ npm --prefix server run benchmark
 
 StatusPulse is designed for **single-origin deployment** as one Render Web Service:
 
-1. **MongoDB Atlas:** Create a cluster, allow Render's outbound IPs (or configured network access), create a database user, and copy the `mongodb+srv://...` connection string.
+1. **MongoDB Atlas:** Create a cluster, allowlist your Render service's **static outbound IP addresses** (or configure VPC Peering / PrivateLink on dedicated tiers — avoid unrestricted `0.0.0.0/0` in production), create a least-privilege `readWrite` database user for `statuspulse`, and copy the `mongodb+srv://...` connection string.
 2. **Render Web Service:**
    - **Build Command:** `npm run install:all && npm run build`
    - **Start Command:** `npm start`

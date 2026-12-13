@@ -6,9 +6,12 @@ StatusPulse deploys as a **single-origin Node.js service**: Express serves both 
 
 ## 1. MongoDB Atlas Setup
 
-1. Create a free (M0) or dedicated cluster in **MongoDB Atlas**.
-2. Create a database user with `readWrite` permissions on the `statuspulse` database (avoid special characters that break URL parsing, or URL-encode them).
-3. Configure **Network Access** in Atlas to allow connections from your Render service outbound IPs (or `0.0.0.0/0` if using dynamic Render free-tier IPs, paired with strong Atlas credentials).
+1. Create a cluster in **MongoDB Atlas** (M0 for evaluation/staging, or M10+ for dedicated VPC peering / PrivateLink in production).
+2. Create a least-privilege database user (`readWrite` on the `statuspulse` database only; URL-encode any special characters in the password).
+3. Configure **Network Access** securely:
+   - **Recommended:** Allowlist your Render service's **static outbound IP addresses** (shown under Render Dashboard → Service → **Connect / Outbound IPs**) in Atlas Network Access.
+   - **Enterprise / Dedicated Option:** On M10+ Atlas clusters with Render Private Services, use **VPC Peering** or **AWS PrivateLink** so database traffic never traverses the public internet.
+   - **Avoid `0.0.0.0/0` in production:** Unrestricted public database access should not be used as a default configuration.
 4. Copy the connection string (`mongodb+srv://<user>:<password>@<cluster>.mongodb.net/statuspulse?retryWrites=true&w=majority`).
 
 ---
