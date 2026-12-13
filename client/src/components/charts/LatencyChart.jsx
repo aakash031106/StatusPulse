@@ -51,6 +51,7 @@ export function LatencyChart({ data = [], xKey = 'label', dataKey = 'latencyMs' 
             strokeWidth={2}
             dot={{ r: 2.5 }}
             activeDot={{ r: 5 }}
+            isAnimationActive={false}
           />
         </LineChart>
       </ResponsiveContainer>

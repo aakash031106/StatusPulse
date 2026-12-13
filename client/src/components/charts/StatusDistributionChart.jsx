@@ -57,7 +57,7 @@ export function StatusDistributionChart({ data = [], nameKey = 'name' }) {
               fontSize: '12px',
             }}
           />
-          <Bar dataKey="count" radius={[6, 6, 0, 0]}>
+          <Bar dataKey="count" radius={[6, 6, 0, 0]} isAnimationActive={false}>
             {data.map((entry, idx) => (
               <Cell
                 key={`${entry[nameKey]}-${idx}`}

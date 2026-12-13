@@ -52,6 +52,7 @@ export function UptimeChart({ data = [] }) {
             strokeWidth={2}
             fill="#10b981"
             fillOpacity={0.14}
+            isAnimationActive={false}
           />
         </AreaChart>
       </ResponsiveContainer>

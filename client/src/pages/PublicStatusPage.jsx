@@ -66,7 +66,7 @@ export function PublicStatusPage() {
       <header className="border-b border-slate-200 bg-white">
         <div className="max-w-4xl mx-auto px-4 py-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white">
               <Activity className="h-5 w-5" />
             </div>
             <div>
