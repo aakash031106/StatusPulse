@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: statuspulse
+    runtime: node
+    plan: free
+    buildCommand: npm run install:all && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "5000"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: RATE_LIMIT_ENABLED
+        value: "true"
+      - key: ALLOW_PRIVATE_TARGETS
+        value: "false"
+      - key: MAX_MONITORS_PER_WORKSPACE
+        value: "25"
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: MONITOR_ENCRYPTION_KEY
+        sync: false

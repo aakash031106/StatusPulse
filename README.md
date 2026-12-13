@@ -165,6 +165,7 @@ Edit `server/.env` and set your MongoDB Atlas URI and a strong `JWT_SECRET` (at 
 | `RATE_LIMIT_ENABLED` | `true` or `false` | `true` |
 | `ALLOW_PRIVATE_TARGETS` | Allow localhost/private check targets in dev only | **Must be `false` in production** |
 | `MAX_MONITORS_PER_WORKSPACE` | Workspace monitor cap (default `25`) | Required |
+| `MONITOR_ENCRYPTION_KEY` | Optional 32+ char key for AES-256-GCM encryption of monitor headers/bodies at rest | Recommended in prod |
 
 > **Startup Guard:** `server/src/config/env.js` validates all variables with Zod at startup and refuses to boot in `production` if `JWT_SECRET` is shorter than 32 characters, `ALLOW_PRIVATE_TARGETS` is `true`, or required variables are missing.
 
@@ -248,10 +249,16 @@ npm --prefix server run benchmark
 
 ---
 
-## API Documentation
+## Documentation & Deployment
 
-- Full endpoint reference & webhook verification guide: [docs/API.md](docs/API.md)
-- Postman collection: [docs/postman_collection.json](docs/postman_collection.json)
+- API Reference & Webhook Verification: [docs/API.md](docs/API.md)
+- System Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- Architectural Decisions: [docs/DECISIONS.md](docs/DECISIONS.md)
+- Testing Guide & Observed Coverage: [docs/TESTING.md](docs/TESTING.md)
+- MongoDB Atlas & Render Deployment Guide: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) and [render.yaml](render.yaml)
+- Known Limitations & Roadmap: [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)
+- AI Usage & Review Log: [docs/AI_USAGE.md](docs/AI_USAGE.md)
+- Postman Collection: [docs/postman_collection.json](docs/postman_collection.json)
 
 ---
 
@@ -289,9 +296,11 @@ Express serves `client/dist` and `/api/*` from the same origin, enabling `Secure
 
 ## Known Limitations & Future Improvements
 
-- **Monitor Secrets at Rest:** In the MVP, custom monitor headers and POST bodies are stored unencrypted in MongoDB and masked as `********` / `hasBody` in all API responses. Future work: envelope encryption at rest (AES-256-GCM with KMS).
+- **Optional Secret Encryption Key:** Monitor custom headers and POST request bodies support AES-256-GCM encryption at rest when `MONITOR_ENCRYPTION_KEY` is configured (falling back to plaintext compatibility when unset, and always masked as `********` / `hasBody` in API responses).
 - **Single-Region Probing:** Checks run from the application host region. Future work: multi-region distributed probe workers.
-- **Notifications:** MVP supports signed HTTP webhooks. Future work: email/Slack adapters, SSL certificate expiry checks, p95 latency tracking, and maintenance windows.
+- **Deferred P2 Enhancements:** SSL certificate expiry checks, p95 latency percentiles, maintenance windows, Socket.IO real-time updates, email channels, and regex assertions.
+
+See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) for the complete breakdown.
 
 ---
 
