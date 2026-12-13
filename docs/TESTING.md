@@ -83,7 +83,7 @@ Executed with Vitest, `jsdom`, and React Testing Library (API endpoints mocked v
 
 ---
 
-## Known Testing Limitations
+## Verification Notes & Limitations
 
-- Automated backend integration tests use `mongodb-memory-server` rather than an external MongoDB Atlas cluster, because Atlas credentials are user-managed and kept out of the repository.
-- Automated frontend tests use mocked API modules under `jsdom`; live interactive browser click-through against MongoDB Atlas remains to be performed once `server/.env` is configured.
+- Automated backend integration tests use `mongodb-memory-server` rather than an external MongoDB Atlas cluster so CI and local tests stay deterministic, fast, and credential-free.
+- Automated frontend tests use mocked API modules under `jsdom`, complemented by headless Chrome end-to-end verification (desktop `1280×800` and mobile `375×812`) against both the locally seeded Atlas database (`docs/screenshots/`) and the deployed Render production service (`https://statuspulse-4dz5.onrender.com`).
