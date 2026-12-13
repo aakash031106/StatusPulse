@@ -1,0 +1,11 @@
+process.env.NODE_ENV = 'test';
+process.env.PORT = '5000';
+process.env.MONGODB_URI = 'mongodb://127.0.0.1:27017/statuspulse_test';
+process.env.JWT_SECRET = 'test-jwt-secret-with-at-least-32-characters';
+process.env.PUBLIC_BASE_URL = 'http://localhost:5000';
+process.env.CLIENT_ORIGIN = 'http://localhost:5173';
+process.env.TRUST_PROXY = '0';
+process.env.RATE_LIMIT_ENABLED = 'false';
+process.env.ALLOW_PRIVATE_TARGETS = 'false';
+process.env.MAX_MONITORS_PER_WORKSPACE = '25';
+process.env.ENABLE_DEMO_ENDPOINTS = 'true';
