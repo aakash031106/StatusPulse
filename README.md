@@ -145,7 +145,7 @@ npm run install:all
 
 ## Environment Configuration
 
-Copy `server/.env.example` to `server/.env`:
+Copy `server/.env.example` to `server/.env` (or `server/a.env` for local development — `server/src/config/env.js` supports `a.env` and `.env` in non-production):
 
 ```bash
 cp server/.env.example server/.env
@@ -304,6 +304,15 @@ See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) for the complete brea
 
 ---
 
-## Screenshots
+## Screenshots & Submission Capture Checklist
 
-_Add screenshots from your local or deployed walkthrough (Overview Dashboard, Monitor Details, Incident Timeline, Public Status Page) before final submission._
+Capture and embed screenshots from your live browser walkthrough (save under `docs/screenshots/` and link below) before final submission:
+
+- [ ] **1. Login & Registration (`1280×800`)** — Clean SaaS auth view (`/login` or `/register`).
+- [ ] **2. Overview Dashboard (`1280×800`)** — KPI cards (Operational/Degraded/Down/Open Incidents/24h Uptime/Avg Latency), Recharts Uptime & Latency charts, and recent activity.
+- [ ] **3. Monitors List & Create Form (`1280×800`)** — Search/filter/sort table with status badges and masked header configuration.
+- [ ] **4. Monitor Details & Check History (`1280×800`)** — Multi-window uptime (`24h`/`7d`/`30d`/`90d`), `Check Now` button, response distribution chart, and check log table.
+- [ ] **5. Incident Details & Timeline (`1280×800`)** — Active or resolved incident showing root cause, timestamps, investigation notes, and timeline audit trail.
+- [ ] **6. Public Status Page (`1280×800`)** — Unauthenticated `/status/acme-cloud-demo` banner, 90-day uptime bars, and public service list (verifying internal URLs are hidden).
+- [ ] **7. Webhook Channels & Member Management (`1280×800`)** — RBAC member roles table and HMAC webhook delivery status.
+- [ ] **8. Mobile Responsive View (`375×812`)** — Mobile drawer navigation and stacked KPI/monitor layout.

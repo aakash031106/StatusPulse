@@ -18,12 +18,13 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
+import { canRolePerform } from '../../utils/formatters.js';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/monitors', label: 'Monitors', icon: Radio },
   { to: '/incidents', label: 'Incidents', icon: AlertTriangle },
-  { to: '/settings/channels', label: 'Webhooks', icon: Webhook },
+  { to: '/settings/channels', label: 'Webhooks', icon: Webhook, permission: 'channel:read' },
   { to: '/settings/members', label: 'Members', icon: Users },
   { to: '/settings/workspace', label: 'Workspace', icon: Settings },
   { to: '/settings/profile', label: 'Profile', icon: User },
@@ -65,7 +66,7 @@ export function AppLayout() {
         )}
 
         <nav className="mt-4 space-y-1 px-3" aria-label="Primary navigation">
-          {NAV_ITEMS.map((item) => {
+          {NAV_ITEMS.filter((item) => !item.permission || canRolePerform(user?.role, item.permission)).map((item) => {
             const Icon = item.icon;
             return (
               <NavLink
@@ -93,13 +94,25 @@ export function AppLayout() {
         {workspace?.slug && (
           <Link
             to={`/status/${workspace.slug}`}
+            onClick={() => setMobileOpen(false)}
             className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-800/60 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800"
           >
             <span className="flex items-center gap-2">
-              <Globe className="h-3.5 w-3.5 text-emerald-400" />
+              <Globe
+                className={`h-3.5 w-3.5 ${
+                  workspace.statusPage?.enabled ? 'text-emerald-400' : 'text-slate-400'
+                }`}
+              />
               Public Status Page
             </span>
-            <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+            <span className="flex items-center gap-1.5">
+              {!workspace.statusPage?.enabled && (
+                <span className="rounded bg-slate-700 px-1.5 py-0.5 text-[10px] text-slate-300">
+                  Off
+                </span>
+              )}
+              <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+            </span>
           </Link>
         )}
         <button

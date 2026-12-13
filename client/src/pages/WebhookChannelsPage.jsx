@@ -15,11 +15,13 @@ import { canRolePerform, formatDateTime } from '../utils/formatters.js';
 export function WebhookChannelsPage() {
   const { user } = useAuth();
   const { addToast } = useToast();
+  const canRead = canRolePerform(user?.role, 'channel:read');
   const canWrite = canRolePerform(user?.role, 'channel:write');
 
   const { data, loading, error, refetch } = useApi(
     ({ signal }) => channelsApi.list({ signal }),
-    []
+    [],
+    { enabled: canRead }
   );
 
   const [name, setName] = useState('');
@@ -28,6 +30,20 @@ export function WebhookChannelsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [createdSecret, setCreatedSecret] = useState(null);
   const [channelToDelete, setChannelToDelete] = useState(null);
+
+  if (!canRead) {
+    return (
+      <div className="max-w-4xl mx-auto space-y-4">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Webhook Channels</h1>
+        <Card>
+          <p className="text-sm text-slate-600">
+            Your workspace role (<strong>{user?.role}</strong>) does not have permission to view or
+            manage webhook notification channels.
+          </p>
+        </Card>
+      </div>
+    );
+  }
 
   if (loading && !data) {
     return <PageLoader label="Loading webhook channels..." />;

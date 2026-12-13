@@ -20,6 +20,9 @@ export const DEMO_ACCOUNTS = [
 ];
 
 export async function seedDatabase({ baseDemoUrl = 'http://localhost:5000' } = {}) {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Refusing to seed demo credentials and demo data in production');
+  }
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 12);
 
   const workspace = await Workspace.findOneAndUpdate(
@@ -269,8 +272,8 @@ const isDirectRun =
 if (isDirectRun) {
   (async () => {
     const env = getEnv();
-    if (env.IS_PROD && process.env.ALLOW_PROD_SEED !== 'true') {
-      throw new Error('Refusing to run demo seed in production without ALLOW_PROD_SEED=true');
+    if (env.IS_PROD) {
+      throw new Error('Refusing to run demo seed script when NODE_ENV=production');
     }
     await connectDb(env.MONGODB_URI);
     const result = await seedDatabase({ baseDemoUrl: env.PUBLIC_BASE_URL });

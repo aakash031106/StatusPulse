@@ -11,9 +11,9 @@ import { useApi } from '../hooks/useApi.js';
 import { formatDateTime, formatDuration } from '../utils/formatters.js';
 
 export function IncidentsListPage() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [page, setPage] = useState(1);
-  const [status, setStatus] = useState(searchParams.get('status') || 'all');
+  const status = searchParams.get('status') || 'all';
   const [search, setSearch] = useState('');
 
   const { data, loading, error, refetch } = useApi(
@@ -62,7 +62,14 @@ export function IncidentsListPage() {
           aria-label="Filter incidents by status"
           value={status}
           onChange={(e) => {
-            setStatus(e.target.value);
+            const nextStatus = e.target.value;
+            const nextParams = new URLSearchParams(searchParams);
+            if (nextStatus === 'all') {
+              nextParams.delete('status');
+            } else {
+              nextParams.set('status', nextStatus);
+            }
+            setSearchParams(nextParams);
             setPage(1);
           }}
           className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"

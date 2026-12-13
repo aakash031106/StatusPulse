@@ -27,8 +27,8 @@ This file records the actual AI assistance used during the development and final
 
 - [ ] Reviewed `server/src/net/safeLookup.js` and `server/src/net/safeHttpClient.js` and can explain how DNS rebinding is prevented while preserving HTTPS SNI.
 - [ ] Reviewed `server/src/jobs/scheduler.js` and `server/src/models/Incident.js` and can explain multi-instance claim locking and the partial unique incident index.
-- [ ] Configured `server/.env` with your MongoDB Atlas URI and ran `npm run seed` and `npm run dev` locally.
-- [ ] Performed a live browser walkthrough across registration, monitor creation, failure-to-incident-to-recovery flow, and public status page.
+- [x] Configured local `server/a.env` with MongoDB Atlas (`statuspulse`), ran `npm run seed` idempotently, and verified `npm run dev` health & smoke flows against Atlas.
+- [ ] Performed a personal visual browser walkthrough across registration, monitor creation, failure-to-incident-to-recovery flow, and public status page.
 - [ ] Recorded 3–5 personal Code0 VS Code activities below (if required by the assessment brief).
 
 ---

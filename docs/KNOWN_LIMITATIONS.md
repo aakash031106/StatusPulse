@@ -37,8 +37,7 @@ The following enhancements were intentionally deferred until all P0/P1 requireme
 
 ---
 
-## 4. Unverified External Items (Pending User Credentials / Accounts)
+## 4. Remaining External Verification Items
 
-- **MongoDB Atlas Live Connection:** `server/.env` does not yet contain a live `MONGODB_URI`, so live Atlas connectivity and `npm run seed` against Atlas remain unverified here (verified locally via `mongodb-memory-server`).
-- **Interactive Browser Walkthrough:** Automated frontend tests ran in `jsdom` with mocked API calls, and backend E2E ran against live Express + `client/dist` over HTTP. Manual visual inspection in Chrome/Firefox against Atlas remains to be completed locally and in production.
-- **GitHub Push & Render Live Deployment:** No GitHub remote or Render account access is configured in this environment.
+- **Interactive Browser Walkthrough:** Automated frontend tests ran in `jsdom` with mocked API calls, backend integration tests ran against `mongodb-memory-server`, and live functional HTTP smoke verification ran against MongoDB Atlas (`statuspulse`). A full manual visual click-through in a desktop/mobile browser remains to be performed by the author (and captured in screenshots).
+- **GitHub Push & Render Live Deployment:** Repository commits are ready locally on `master`, and `render.yaml` / `docs/DEPLOYMENT.md` are prepared; pushing to a remote GitHub repository and deploying on Render remain to be executed with your account credentials.
